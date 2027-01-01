@@ -1,0 +1,2556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linkbrary — Archival Deploy Index</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --mahogany-dark: #18100c;
+      --mahogany-mid: #271913;
+      --oxblood: #3f1519;
+      --oxblood-deep: #290c0f;
+      --oxblood-light: #5a2026;
+      --hunter: #1b3a2e;
+      --hunter-light: #254f3f;
+      --brass: #c8a256;
+      --brass-bright: #e4c682;
+      --brass-dark: #8c6b2d;
+      --parchment: #f6efe0;
+      --parchment-mid: #eee3cc;
+      --parchment-edge: #dfd0b3;
+      --ink: #241914;
+      --ink-muted: #5c4b40;
+      --ink-faint: #8a786a;
+      --rule: rgba(63, 21, 25, 0.22);
+      --rule-brass: rgba(140, 107, 45, 0.35);
+      --shadow-book: 0 28px 65px rgba(0, 0, 0, 0.65), 0 10px 24px rgba(0, 0, 0, 0.45);
+      --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+      --font-serif: 'EB Garamond', Georgia, 'Times New Roman', serif;
+      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: var(--font-serif);
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 50% 35%, rgba(92, 58, 36, 0.36) 0%, transparent 62%),
+        repeating-linear-gradient(
+          92deg,
+          rgba(255, 255, 255, 0.014) 0px,
+          rgba(255, 255, 255, 0.014) 2px,
+          transparent 2px,
+          transparent 9px
+        ),
+        linear-gradient(160deg, #241711 0%, #150e0a 55%, #0e0907 100%);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    /* Subtle desk watermark when collapsed */
+    .desk-hint {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .desk-hint.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .desk-hint-crest {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 1px solid rgba(200, 162, 86, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(200, 162, 86, 0.48);
+      margin-bottom: 14px;
+      background: radial-gradient(circle, rgba(63, 21, 25, 0.28), transparent 72%);
+    }
+
+    .desk-hint h2 {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(228, 198, 130, 0.55);
+      font-weight: 600;
+    }
+
+    .desk-hint p {
+      font-family: var(--font-ui);
+      font-size: 0.78rem;
+      color: rgba(228, 198, 130, 0.42);
+      margin-top: 6px;
+    }
+
+    .desk-open-btn {
+      margin-top: 16px;
+      font-family: var(--font-ui);
+      font-size: 0.76rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--brass-bright);
+      background: rgba(63, 21, 25, 0.75);
+      border: 1px solid rgba(200, 162, 86, 0.45);
+      padding: 8px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .desk-open-btn:hover {
+      background: var(--oxblood);
+      border-color: var(--brass-bright);
+      transform: translateY(-1px);
+    }
+
+    /* Tiny icon-sized floating widget launcher */
+    .widget-launcher {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      border: 2px solid var(--brass);
+      background:
+        linear-gradient(145deg, var(--oxblood-light) 0%, var(--oxblood) 48%, var(--oxblood-deep) 100%);
+      box-shadow:
+        0 10px 26px rgba(0, 0, 0, 0.6),
+        inset 0 1px 0 rgba(228, 198, 130, 0.5),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.5);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--brass-bright);
+      z-index: 60;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      user-select: none;
+    }
+
+    .widget-launcher:hover {
+      transform: translateY(-2px) scale(1.04);
+      box-shadow:
+        0 14px 32px rgba(0, 0, 0, 0.7),
+        0 0 0 3px rgba(200, 162, 86, 0.24),
+        inset 0 1px 0 rgba(228, 198, 130, 0.65);
+    }
+
+    .widget-launcher:active {
+      transform: scale(0.96);
+    }
+
+    .widget-launcher.hidden-when-open {
+      opacity: 0;
+      transform: scale(0.65);
+      pointer-events: none;
+    }
+
+    .widget-launcher.hidden-when-open + .launcher-tooltip {
+      opacity: 0 !important;
+    }
+
+    .widget-launcher .launcher-spine {
+      position: absolute;
+      left: 4px;
+      top: 6px;
+      bottom: 6px;
+      width: 3px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, rgba(228, 198, 130, 0.55), rgba(140, 107, 45, 0.25), rgba(228, 198, 130, 0.55));
+    }
+
+    .widget-launcher .launcher-monogram {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.45rem;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+    }
+
+    .widget-launcher .launcher-sub {
+      font-family: var(--font-ui);
+      font-size: 0.44rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--brass);
+      margin-top: 2px;
+    }
+
+    .launcher-dot {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--hunter-light);
+      border: 1.5px solid var(--brass-bright);
+      color: #f4ead2;
+      font-family: var(--font-ui);
+      font-size: 0.6rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+
+    .launcher-dot.has-new {
+      background: #9e3139;
+    }
+
+    .launcher-tooltip {
+      position: fixed;
+      bottom: 36px;
+      right: 88px;
+      background: rgba(24, 16, 12, 0.94);
+      border: 1px solid rgba(200, 162, 86, 0.4);
+      color: var(--parchment);
+      font-family: var(--font-ui);
+      font-size: 0.7rem;
+      padding: 5px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateX(6px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 59;
+    }
+
+    .widget-launcher:hover + .launcher-tooltip {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    /* Main Folio Book Container */
+    .folio-wrapper {
+      width: min(980px, 100%);
+      height: min(640px, calc(100vh - 36px));
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    .folio-wrapper.minimized {
+      opacity: 0;
+      transform: scale(0.18) translate(160%, 160%);
+      pointer-events: none;
+    }
+
+    /* Top Brass Control Bar (integrated onto book cover header) */
+    .folio-header {
+      background: linear-gradient(180deg, #3a1418 0%, #2b0e11 100%);
+      border: 1px solid var(--brass-dark);
+      border-bottom: none;
+      border-radius: 14px 14px 0 0;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      color: var(--parchment);
+      box-shadow: inset 0 1px 0 rgba(228, 198, 130, 0.28);
+      flex-shrink: 0;
+      position: relative;
+      z-index: 10;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-seal {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1.5px solid var(--brass);
+      background: linear-gradient(145deg, var(--hunter-light), var(--hunter));
+      color: var(--brass-bright);
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .brand-title-wrap {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 1.28rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      line-height: 1;
+      color: var(--brass-bright);
+    }
+
+    .brand-sub {
+      font-family: var(--font-ui);
+      font-size: 0.62rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(246, 239, 224, 0.62);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 8px;
+      width: 13px;
+      height: 13px;
+      color: rgba(228, 198, 130, 0.65);
+      pointer-events: none;
+    }
+
+    .search-box input {
+      width: 146px;
+      max-width: 100%;
+      height: 30px;
+      padding: 0 24px 0 27px;
+      border-radius: 6px;
+      border: 1px solid rgba(200, 162, 86, 0.35);
+      background: rgba(15, 7, 6, 0.48);
+      color: var(--parchment);
+      font-family: var(--font-ui);
+      font-size: 0.72rem;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .search-box input::placeholder {
+      color: rgba(246, 239, 224, 0.42);
+    }
+
+    .search-box input:focus {
+      border-color: var(--brass-bright);
+      background: rgba(15, 7, 6, 0.72);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 5px;
+      background: none;
+      border: none;
+      color: rgba(246, 239, 224, 0.55);
+      cursor: pointer;
+      display: none;
+      padding: 2px;
+    }
+
+    .search-clear.visible {
+      display: flex;
+    }
+
+    .hdr-btn {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 6px;
+      border: 1px solid rgba(200, 162, 86, 0.45);
+      background: linear-gradient(180deg, rgba(200, 162, 86, 0.16) 0%, rgba(140, 107, 45, 0.14) 100%);
+      color: var(--brass-bright);
+      font-family: var(--font-ui);
+      font-size: 0.72rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .hdr-btn:hover {
+      background: rgba(200, 162, 86, 0.28);
+      border-color: var(--brass-bright);
+    }
+
+    .hdr-btn.primary {
+      background: linear-gradient(180deg, var(--hunter-light) 0%, var(--hunter) 100%);
+      border-color: var(--brass);
+      color: #f6efe0;
+    }
+
+    .hdr-btn.primary:hover {
+      background: linear-gradient(180deg, #2d624d 0%, var(--hunter-light) 100%);
+    }
+
+    .hdr-btn.icon-only {
+      width: 30px;
+      padding: 0;
+      justify-content: center;
+    }
+
+    .spin {
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Filter Ribbon Strip */
+    .filter-ribbon {
+      background: #231113;
+      border-left: 1px solid var(--brass-dark);
+      border-right: 1px solid var(--brass-dark);
+      padding: 6px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      border-bottom: 1px solid rgba(200, 162, 86, 0.22);
+    }
+
+    .ribbon-tabs {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex: 1;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-right: 6px;
+    }
+
+    .ribbon-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .ribbon-tab {
+      font-family: var(--font-ui);
+      font-size: 0.68rem;
+      letter-spacing: 0.04em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: rgba(246, 239, 224, 0.68);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+
+    .ribbon-tab:hover {
+      color: var(--brass-bright);
+      background: rgba(200, 162, 86, 0.1);
+    }
+
+    .ribbon-tab.active {
+      background: rgba(200, 162, 86, 0.22);
+      border-color: rgba(200, 162, 86, 0.55);
+      color: var(--brass-bright);
+      font-weight: 500;
+    }
+
+    .ribbon-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .group-select {
+      font-family: var(--font-ui);
+      font-size: 0.68rem;
+      color: var(--parchment);
+      background: rgba(15, 7, 6, 0.55);
+      border: 1px solid rgba(200, 162, 86, 0.32);
+      border-radius: 5px;
+      padding: 3px 6px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .group-select option {
+      background: #231113;
+      color: var(--parchment);
+    }
+
+    /* Leather Book Binding & Spread */
+    .book-shell {
+      flex: 1;
+      min-height: 0;
+      background: linear-gradient(180deg, var(--oxblood-deep) 0%, #3a1418 50%, var(--oxblood-deep) 100%);
+      border: 1px solid var(--brass-dark);
+      border-top: none;
+      border-radius: 0 0 14px 14px;
+      padding: 10px 14px 14px;
+      box-shadow: var(--shadow-book);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Decorative brass corner clasps */
+    .corner-clasp {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--brass);
+      pointer-events: none;
+      opacity: 0.72;
+      z-index: 4;
+    }
+    .corner-clasp.bl { bottom: 5px; left: 5px; border-top: none; border-right: none; border-radius: 0 0 0 6px; }
+    .corner-clasp.br { bottom: 5px; right: 5px; border-top: none; border-left: none; border-radius: 0 0 6px 0; }
+
+    /* Green silk bookmark ribbon tucked neatly into spine */
+    .bookmark-ribbon {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 12px;
+      height: 20px;
+      background: linear-gradient(180deg, #1b3a2e, #244f3e);
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    /* 3D Perspective Book Spread */
+    .book-viewport {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      perspective: 1800px;
+      display: flex;
+      border-radius: 6px;
+      box-shadow:
+        0 4px 0 #cbb897,
+        0 7px 0 #b7a27d,
+        0 10px 22px rgba(0, 0, 0, 0.42);
+      background: var(--parchment);
+      overflow: hidden;
+    }
+
+    .book-spread {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    .book-page {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 24px 12px;
+      overflow: hidden;
+      background: var(--parchment);
+    }
+
+    .book-page.left-page {
+      background:
+        linear-gradient(to right, var(--parchment-edge) 0%, var(--parchment) 5%, var(--parchment) 88%, #e4d6bb 97%, #c7b493 100%);
+      border-right: 1px solid rgba(63, 21, 25, 0.16);
+    }
+
+    .book-page.right-page {
+      background:
+        linear-gradient(to left, var(--parchment-edge) 0%, var(--parchment) 5%, var(--parchment) 88%, #e4d6bb 97%, #c7b493 100%);
+    }
+
+    /* Subtle paper texture overlay */
+    .book-page::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(92, 75, 64, 0.04) 1px, transparent 0);
+      background-size: 16px 16px;
+      pointer-events: none;
+    }
+
+    .page-running-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 1;
+      flex-shrink: 0;
+    }
+
+    .page-running-title {
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--oxblood);
+    }
+
+    .page-running-meta {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .page-entries {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .domain-divider {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+      padding: 2px 0;
+      flex-shrink: 0;
+    }
+
+    .domain-divider-label {
+      font-family: var(--font-display);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--hunter);
+      white-space: nowrap;
+    }
+
+    .domain-divider-line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--rule-brass), transparent);
+    }
+
+    .domain-divider-count {
+      font-family: var(--font-ui);
+      font-size: 0.6rem;
+      color: var(--ink-faint);
+      letter-spacing: 0.04em;
+    }
+
+    /* Tactile App Entry Button (Icon on left + Name) */
+    .app-btn {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 7px 11px;
+      border-radius: 7px;
+      border: 1px solid rgba(140, 107, 45, 0.32);
+      background: linear-gradient(180deg, rgba(255, 252, 245, 0.9) 0%, rgba(242, 233, 212, 0.85) 100%);
+      box-shadow: 0 1px 2px rgba(36, 25, 20, 0.08);
+      text-decoration: none;
+      color: var(--ink);
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+      position: relative;
+      flex-shrink: 0;
+      min-height: 48px;
+    }
+
+    .app-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--oxblood);
+      background: #fffdf7;
+      box-shadow: 0 4px 10px rgba(63, 21, 25, 0.14);
+    }
+
+    .app-btn:active {
+      transform: translateY(0);
+    }
+
+    .app-icon-wrap {
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      border: 1px solid rgba(63, 21, 25, 0.18);
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .app-icon-wrap img {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .app-icon-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #f6efe0;
+      letter-spacing: 0.02em;
+    }
+
+    .app-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .app-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .app-name {
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.15;
+    }
+
+    .app-new-pip {
+      font-family: var(--font-ui);
+      font-size: 0.54rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #fff;
+      background: var(--oxblood);
+      padding: 1px 5px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .app-sub {
+      font-family: var(--font-ui);
+      font-size: 0.64rem;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .app-type-tag {
+      color: var(--hunter);
+      font-weight: 500;
+    }
+
+    .app-host-dot {
+      opacity: 0.45;
+    }
+
+    .app-arrow {
+      color: var(--brass-dark);
+      opacity: 0.45;
+      transition: opacity 0.14s, transform 0.14s;
+      flex-shrink: 0;
+      display: flex;
+    }
+
+    .app-btn:hover .app-arrow {
+      opacity: 1;
+      transform: translate(2px, -1px);
+      color: var(--oxblood);
+    }
+
+    /* Blank ornate end-page filler */
+    .ex-libris-plate {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border: 1px double rgba(140, 107, 45, 0.35);
+      border-radius: 8px;
+      padding: 20px;
+      margin: 6px 0;
+      background: radial-gradient(circle, rgba(255, 252, 245, 0.6), transparent 72%);
+      color: var(--ink-muted);
+    }
+
+    .ex-libris-plate .plate-crest {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--brass);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--oxblood);
+      margin-bottom: 10px;
+    }
+
+    .ex-libris-plate h3 {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--oxblood);
+      margin-bottom: 4px;
+    }
+
+    .ex-libris-plate p {
+      font-size: 0.86rem;
+      font-style: italic;
+      max-width: 220px;
+    }
+
+    /* Page Footer Folio Number */
+    .page-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--rule);
+      padding-top: 5px;
+      margin-top: 8px;
+      font-family: var(--font-ui);
+      font-size: 0.62rem;
+      color: var(--ink-faint);
+      position: relative;
+      z-index: 1;
+      flex-shrink: 0;
+    }
+
+    .folio-num {
+      font-family: var(--font-display);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--oxblood);
+    }
+
+    /* 3D Turning Page Overlay */
+    .turn-leaf {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 50%;
+      pointer-events: none;
+      transform-style: preserve-3d;
+      z-index: 15;
+      display: none;
+    }
+
+    .turn-leaf.active {
+      display: block;
+    }
+
+    .turn-leaf.forward {
+      left: 50%;
+      transform-origin: left center;
+      animation: flipForward 0.56s cubic-bezier(0.45, 0.05, 0.25, 1) forwards;
+    }
+
+    .turn-leaf.backward {
+      left: 0;
+      transform-origin: right center;
+      animation: flipBackward 0.56s cubic-bezier(0.45, 0.05, 0.25, 1) forwards;
+    }
+
+    .turn-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      background: linear-gradient(90deg, #e7dac0 0%, #f6efe0 14%, #f4ead6 86%, #dfd0b3 100%);
+      box-shadow: 0 0 28px rgba(0, 0, 0, 0.25);
+      border-left: 1px solid rgba(63, 21, 25, 0.14);
+      border-right: 1px solid rgba(63, 21, 25, 0.14);
+    }
+
+    .turn-face.back {
+      transform: rotateY(180deg);
+      background: linear-gradient(270deg, #e7dac0 0%, #f6efe0 14%, #f4ead6 86%, #dfd0b3 100%);
+    }
+
+    @keyframes flipForward {
+      0% { transform: rotateY(0deg); }
+      100% { transform: rotateY(-180deg); }
+    }
+
+    @keyframes flipBackward {
+      0% { transform: rotateY(0deg); }
+      100% { transform: rotateY(180deg); }
+    }
+
+    /* Edge click zones for turning pages naturally */
+    .page-edge-zone {
+      position: absolute;
+      top: 40px;
+      bottom: 40px;
+      width: 28px;
+      z-index: 8;
+      cursor: pointer;
+    }
+
+    .page-edge-zone.prev { left: 0; }
+    .page-edge-zone.next { right: 0; }
+
+    /* Bottom Colophon & Book Turn Controls */
+    .book-colophon {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 9px;
+      color: rgba(246, 239, 224, 0.72);
+      font-family: var(--font-ui);
+      font-size: 0.68rem;
+      flex-shrink: 0;
+    }
+
+    .colophon-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .status-led {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ea876;
+      box-shadow: 0 0 6px rgba(78, 168, 118, 0.7);
+      flex-shrink: 0;
+    }
+
+    .status-led.syncing {
+      background: var(--brass-bright);
+      animation: pulse 0.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { opacity: 0.4; }
+      to { opacity: 1; }
+    }
+
+    .page-turn-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .turn-btn {
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 6px;
+      border: 1px solid rgba(200, 162, 86, 0.4);
+      background: rgba(24, 12, 10, 0.65);
+      color: var(--brass-bright);
+      font-family: var(--font-ui);
+      font-size: 0.7rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .turn-btn:hover:not(:disabled) {
+      background: rgba(200, 162, 86, 0.24);
+      border-color: var(--brass-bright);
+    }
+
+    .turn-btn:disabled {
+      opacity: 0.34;
+      cursor: not-allowed;
+    }
+
+    .page-indicator {
+      font-family: var(--font-display);
+      font-size: 0.94rem;
+      color: var(--brass-bright);
+      letter-spacing: 0.04em;
+      min-width: 78px;
+      text-align: center;
+    }
+
+    /* Modals (Settings & Add Build) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 6, 4, 0.74);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 90;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: min(560px, 100%);
+      max-height: min(620px, 90vh);
+      background: var(--parchment);
+      border: 2px solid var(--brass);
+      border-radius: 12px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      color: var(--ink);
+    }
+
+    .modal-header {
+      background: linear-gradient(180deg, var(--oxblood) 0%, var(--oxblood-deep) 100%);
+      color: var(--brass-bright);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--brass-dark);
+    }
+
+    .modal-header h3 {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--parchment);
+      cursor: pointer;
+      display: flex;
+      padding: 4px;
+      border-radius: 5px;
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .modal-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--rule);
+      background: var(--parchment-mid);
+      padding: 0 12px;
+      gap: 4px;
+    }
+
+    .modal-tab {
+      font-family: var(--font-ui);
+      font-size: 0.74rem;
+      font-weight: 500;
+      padding: 9px 12px;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: none;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+
+    .modal-tab.active {
+      color: var(--oxblood);
+      border-bottom-color: var(--oxblood);
+      font-weight: 600;
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-family: var(--font-ui);
+      font-size: 0.78rem;
+    }
+
+    .modal-panel {
+      display: none;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .modal-panel.active {
+      display: flex;
+    }
+
+    .notice-box {
+      background: rgba(27, 58, 46, 0.08);
+      border-left: 3px solid var(--hunter);
+      padding: 9px 12px;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.73rem;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field-group label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .field-group input,
+    .field-group select {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(92, 75, 64, 0.35);
+      background: #fffcf5;
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 0.78rem;
+      outline: none;
+    }
+
+    .field-group input:focus,
+    .field-group select:focus {
+      border-color: var(--oxblood);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      background: rgba(255, 252, 245, 0.75);
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+    }
+
+    .toggle-row strong {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--ink);
+    }
+
+    .toggle-row span {
+      font-size: 0.68rem;
+      color: var(--ink-muted);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: flex-end;
+      padding-top: 6px;
+    }
+
+    .btn-ui {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 6px;
+      border: 1px solid var(--rule-brass);
+      background: #fffcf5;
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-ui:hover {
+      background: var(--parchment-mid);
+    }
+
+    .btn-ui.accent {
+      background: var(--oxblood);
+      border-color: var(--oxblood-deep);
+      color: var(--brass-bright);
+    }
+
+    .btn-ui.accent:hover {
+      background: var(--oxblood-light);
+    }
+
+    .btn-ui.danger {
+      color: #8c1f28;
+      border-color: rgba(140, 31, 40, 0.35);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: var(--oxblood-deep);
+      border: 1px solid var(--brass);
+      color: var(--parchment);
+      font-family: var(--font-ui);
+      font-size: 0.76rem;
+      padding: 9px 16px;
+      border-radius: 999px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      z-index: 120;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s;
+      opacity: 0;
+      pointer-events: none;
+      max-width: calc(100% - 32px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* Responsive Single-Page Book on Mobile / Narrow Side Panel */
+    @media (max-width: 720px) {
+      .stage {
+        padding: 8px;
+      }
+
+      .folio-wrapper {
+        height: calc(100vh - 16px);
+      }
+
+      .book-spread {
+        grid-template-columns: 1fr;
+      }
+
+      .book-page.right-page {
+        display: none;
+      }
+
+      .book-page.left-page {
+        border-right: none;
+        background:
+          linear-gradient(to right, var(--parchment-edge) 0%, var(--parchment) 4%, var(--parchment) 96%, var(--parchment-edge) 100%);
+      }
+
+      .bookmark-ribbon {
+        display: none;
+      }
+
+      .turn-leaf {
+        width: 100%;
+      }
+
+      .turn-leaf.forward {
+        left: 0;
+      }
+
+      .search-box input {
+        width: 112px;
+      }
+
+      .hdr-btn .btn-label {
+        display: none;
+      }
+
+      .colophon-status .next-check-text {
+        display: none;
+      }
+
+      .field-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <!-- Subtle backdrop shown when minimized to the tiny icon widget -->
+    <div class="desk-hint" id="deskHint">
+      <div class="desk-hint-crest">
+        <i data-lucide="book-open" style="width:30px;height:30px;"></i>
+      </div>
+      <h2>Linkbrary</h2>
+      <p>Your archival widget is docked in the corner.</p>
+      <button class="desk-open-btn" id="deskOpenBtn" type="button">Open Folio</button>
+    </div>
+
+    <!-- Main Open Book Folio -->
+    <div class="folio-wrapper" id="folioWrapper" role="region" aria-label="Linkbrary Deploy Catalog">
+      <header class="folio-header">
+        <div class="brand-group">
+          <div class="brand-seal" aria-hidden="true">L</div>
+          <div class="brand-title-wrap">
+            <div class="brand-title">Linkbrary</div>
+            <div class="brand-sub" id="catalogSubtitle">Archival Index · Sample Collection</div>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <div class="search-box">
+            <i data-lucide="search"></i>
+            <input type="text" id="searchInput" placeholder="Search builds…" aria-label="Search builds" />
+            <button class="search-clear" id="searchClear" type="button" aria-label="Clear search">
+              <i data-lucide="x" style="width:12px;height:12px;"></i>
+            </button>
+          </div>
+
+          <button class="hdr-btn primary" id="updateBtn" type="button" title="Scan for new or updated repos">
+            <i data-lucide="refresh-cw" id="updateIcon" style="width:13px;height:13px;"></i>
+            <span class="btn-label">Update</span>
+          </button>
+
+          <button class="hdr-btn icon-only" id="settingsBtn" type="button" title="API keys, import, & settings" aria-label="Settings">
+            <i data-lucide="settings" style="width:14px;height:14px;"></i>
+          </button>
+
+          <button class="hdr-btn icon-only" id="minimizeBtn" type="button" title="Shrink to icon widget" aria-label="Minimize to icon widget">
+            <i data-lucide="minimize-2" style="width:14px;height:14px;"></i>
+          </button>
+        </div>
+      </header>
+
+      <nav class="filter-ribbon" aria-label="Filter by domain">
+        <div class="ribbon-tabs" id="domainTabs"></div>
+        <div class="ribbon-right">
+          <select class="group-select" id="typeFilter" aria-label="Filter by app type">
+            <option value="ALL">All Types</option>
+          </select>
+        </div>
+      </nav>
+
+      <main class="book-shell">
+        <div class="corner-clasp bl" aria-hidden="true"></div>
+        <div class="corner-clasp br" aria-hidden="true"></div>
+        <div class="bookmark-ribbon" aria-hidden="true"></div>
+
+        <div class="book-viewport" id="bookViewport">
+          <div class="page-edge-zone prev" id="edgePrev" title="Previous page"></div>
+          <div class="page-edge-zone next" id="edgeNext" title="Next page"></div>
+
+          <div class="book-spread" id="bookSpread">
+            <section class="book-page left-page" id="leftPage" aria-label="Left book page"></section>
+            <section class="book-page right-page" id="rightPage" aria-label="Right book page"></section>
+          </div>
+
+          <div class="turn-leaf" id="turnLeaf" aria-hidden="true">
+            <div class="turn-face front"></div>
+            <div class="turn-face back"></div>
+          </div>
+        </div>
+
+        <footer class="book-colophon">
+          <div class="colophon-status">
+            <span class="status-led" id="statusLed"></span>
+            <span id="statusText">Last checked: Just now</span>
+            <span class="next-check-text" id="nextCheckText">· Auto-check in 24h</span>
+          </div>
+
+          <div class="page-turn-controls">
+            <button class="turn-btn" id="prevPageBtn" type="button" aria-label="Previous page">
+              <i data-lucide="chevron-left" style="width:14px;height:14px;"></i>
+              <span>Prev</span>
+            </button>
+            <span class="page-indicator" id="pageIndicator">1–2 of 2</span>
+            <button class="turn-btn" id="nextPageBtn" type="button" aria-label="Next page">
+              <span>Next</span>
+              <i data-lucide="chevron-right" style="width:14px;height:14px;"></i>
+            </button>
+          </div>
+        </footer>
+      </main>
+    </div>
+
+    <!-- Tiny Icon-Sized Floating Launcher Widget -->
+    <button class="widget-launcher" id="widgetLauncher" type="button" aria-label="Toggle Linkbrary widget">
+      <span class="launcher-spine" aria-hidden="true"></span>
+      <span class="launcher-monogram">L</span>
+      <span class="launcher-sub">Index</span>
+      <span class="launcher-dot" id="launcherBadge">0</span>
+    </button>
+    <div class="launcher-tooltip" id="launcherTooltip">Open Linkbrary</div>
+  </div>
+
+  <!-- Settings & Add Build Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalTitle">Archivist Ledger</h3>
+        <button class="modal-close" id="modalCloseBtn" type="button" aria-label="Close modal">
+          <i data-lucide="x" style="width:18px;height:18px;"></i>
+        </button>
+      </div>
+
+      <div class="modal-tabs">
+        <button class="modal-tab active" data-tab="keys" type="button">API Keys &amp; AI</button>
+        <button class="modal-tab" data-tab="add" type="button">Add Build</button>
+        <button class="modal-tab" data-tab="data" type="button">Import / Export</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Tab 1: API Keys -->
+        <div class="modal-panel active" id="panel-keys">
+          <div class="notice-box">
+            <strong>No API key was attached to your message.</strong> Keys entered here stay strictly in your browser's local storage and are sent only to the official hosting APIs or Gemini when you click <em>Update</em>.
+          </div>
+
+          <div class="field-group">
+            <label for="keyGemini">Gemini API Key (Optional AI Classifier)</label>
+            <input type="password" id="keyGemini" placeholder="AIza… (auto-tags new repos by domain &amp; type)" />
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label for="keyGithub">GitHub Username or Token</label>
+              <input type="text" id="keyGithub" placeholder="username or ghp_… / github_pat_…" autocomplete="off" />
+            </div>
+            <div class="field-group">
+              <label for="keyNetlify">Netlify Access Token</label>
+              <input type="password" id="keyNetlify" placeholder="nfp_…" />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label for="keyVercel">Vercel Access Token</label>
+              <input type="password" id="keyVercel" placeholder="vercel token" />
+            </div>
+            <div class="field-group">
+              <label for="keyCloudflare">Cloudflare Token (acctId:token)</label>
+              <input type="password" id="keyCloudflare" placeholder="accountId:apiToken" />
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <strong>Daily Automatic Check</strong>
+              <span>Checks connected hosts once every 24 hours when opened.</span>
+            </div>
+            <input type="checkbox" id="autoCheckToggle" checked style="width:18px;height:18px;accent-color:var(--oxblood);cursor:pointer;" />
+          </div>
+
+          <div class="btn-row">
+            <button class="btn-ui" id="saveKeysBtn" type="button">Save Keys</button>
+            <button class="btn-ui accent" id="saveAndSyncBtn" type="button">Save &amp; Update Now</button>
+          </div>
+        </div>
+
+        <!-- Tab 2: Add Build Manually -->
+        <div class="modal-panel" id="panel-add">
+          <p style="color:var(--ink-muted);font-size:0.73rem;">Catalog any hosted app manually (Railway, Render, Fly.io, Firebase, custom domains, etc.).</p>
+          <div class="field-row">
+            <div class="field-group">
+              <label for="addName">App Name</label>
+              <input type="text" id="addName" placeholder="e.g. Veritas Notes" />
+            </div>
+            <div class="field-group">
+              <label for="addUrl">Live URL</label>
+              <input type="url" id="addUrl" placeholder="https://my-app.vercel.app" />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label for="addDomain">Domain / Host Group</label>
+              <input type="text" id="addDomain" placeholder="e.g. vercel.app" />
+            </div>
+            <div class="field-group">
+              <label for="addType">App Type</label>
+              <select id="addType">
+                <option value="AI Tool">AI Tool</option>
+                <option value="Dashboard">Dashboard</option>
+                <option value="Docs">Docs</option>
+                <option value="Game">Game</option>
+                <option value="Portfolio">Portfolio</option>
+                <option value="Utility">Utility</option>
+                <option value="Web App" selected>Web App</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="addIcon">Icon URL (Optional)</label>
+            <input type="url" id="addIcon" placeholder="Leave blank to auto-fetch site icon" />
+          </div>
+
+          <div class="btn-row">
+            <button class="btn-ui accent" id="addBuildBtn" type="button">
+              <i data-lucide="plus" style="width:14px;height:14px;"></i>
+              <span>Add to Folio</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab 3: Import / Export -->
+        <div class="modal-panel" id="panel-data">
+          <div class="notice-box">
+            Export your Linkbrary catalog as JSON for backup, or import a JSON array of <code>{ name, url, domain, type, icon }</code> entries from any host.
+          </div>
+
+          <div class="btn-row" style="justify-content:flex-start;">
+            <button class="btn-ui" id="exportJsonBtn" type="button">
+              <i data-lucide="download" style="width:14px;height:14px;"></i>
+              <span>Export JSON</span>
+            </button>
+            <label class="btn-ui" style="cursor:pointer;">
+              <i data-lucide="upload" style="width:14px;height:14px;"></i>
+              <span>Import JSON</span>
+              <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" />
+            </label>
+          </div>
+
+          <div style="border-top:1px solid var(--rule);padding-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-ui" id="resetSampleBtn" type="button">Restore Sample Catalog</button>
+            <button class="btn-ui danger" id="clearCatalogBtn" type="button">Clear All Builds</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'linkbrary_state_v1';
+      const DAY_MS = 24 * 60 * 60 * 1000;
+
+      // Curated sample collection illustrating multi-host organization (Domain -> Type -> A-Z)
+      const SAMPLE_BUILDS = [
+        { id: 's1', name: 'Athenaeum Docs', url: 'https://athenaeum-docs.pages.dev', domain: 'cloudflare.pages.dev', type: 'Docs', icon: '', color: '#1b3a2e', isSample: true, isNew: false },
+        { id: 's2', name: 'EdgeCache Monitor', url: 'https://edgecache.pages.dev', domain: 'cloudflare.pages.dev', type: 'Dashboard', icon: '', color: '#2b4c5e', isSample: true, isNew: false },
+        { id: 's3', name: 'Quill Formatter', url: 'https://quill-fmt.pages.dev', domain: 'cloudflare.pages.dev', type: 'Utility', icon: '', color: '#5c3c24', isSample: true, isNew: false },
+        { id: 's4', name: 'Archivist CLI', url: 'https://github.github.io/archivist-cli', domain: 'github.io', type: 'Docs', icon: '', color: '#24292f', isSample: true, isNew: false },
+        { id: 's5', name: 'Crimson Chess', url: 'https://example.github.io/crimson-chess', domain: 'github.io', type: 'Game', icon: '', color: '#4d1b20', isSample: true, isNew: false },
+        { id: 's6', name: 'Personal Folio', url: 'https://example.github.io', domain: 'github.io', type: 'Portfolio', icon: '', color: '#3b2c20', isSample: true, isNew: false },
+        { id: 's7', name: 'Citation Lens', url: 'https://citation-lens.netlify.app', domain: 'netlify.app', type: 'AI Tool', icon: '', color: '#0f5c5c', isSample: true, isNew: true },
+        { id: 's8', name: 'Fieldbook Notes', url: 'https://fieldbook-notes.netlify.app', domain: 'netlify.app', type: 'Web App', icon: '', color: '#2c4a3e', isSample: true, isNew: false },
+        { id: 's9', name: 'Presskit Studio', url: 'https://presskit-studio.netlify.app', domain: 'netlify.app', type: 'Portfolio', icon: '', color: '#5b3a2e', isSample: true, isNew: false },
+        { id: 's10', name: 'Syllabus Builder', url: 'https://syllabus-builder.netlify.app', domain: 'netlify.app', type: 'Utility', icon: '', color: '#3d304c', isSample: true, isNew: false },
+        { id: 's11', name: 'Chronicle API Hub', url: 'https://chronicle-hub.up.railway.app', domain: 'railway.app', type: 'Dashboard', icon: '', color: '#3c2a4d', isSample: true, isNew: false },
+        { id: 's12', name: 'Beacon Analytics', url: 'https://beacon-analytics.vercel.app', domain: 'vercel.app', type: 'Dashboard', icon: '', color: '#1b263b', isSample: true, isNew: false },
+        { id: 's13', name: 'Citation Agent', url: 'https://citation-agent.vercel.app', domain: 'vercel.app', type: 'AI Tool', icon: '', color: '#3f1519', isSample: true, isNew: true },
+        { id: 's14', name: 'Drafting Table', url: 'https://drafting-table.vercel.app', domain: 'vercel.app', type: 'Web App', icon: '', color: '#1b3a2e', isSample: true, isNew: false },
+        { id: 's15', name: 'Lexicon Search', url: 'https://lexicon-search.vercel.app', domain: 'vercel.app', type: 'AI Tool', icon: '', color: '#2d3a4b', isSample: true, isNew: false },
+        { id: 's16', name: 'Meridian Planner', url: 'https://meridian-planner.vercel.app', domain: 'vercel.app', type: 'Web App', icon: '', color: '#4f3b26', isSample: true, isNew: false }
+      ];
+
+      const PALETTE = ['#3f1519', '#1b3a2e', '#1b263b', '#5c3c24', '#3c2a4d', '#0f5c5c', '#4d1b20', '#2b4c5e'];
+
+      const defaultState = () => ({
+        builds: SAMPLE_BUILDS.map((b) => ({ ...b })),
+        keys: {
+          gemini: '',
+          github: '',
+          netlify: '',
+          vercel: '',
+          cloudflare: ''
+        },
+        autoCheck: true,
+        lastChecked: Date.now(),
+        selectedDomain: 'ALL',
+        selectedType: 'ALL',
+        search: '',
+        currentSpread: 0,
+        minimized: false
+      });
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          return {
+            ...defaultState(),
+            ...parsed,
+            keys: { ...defaultState().keys, ...(parsed.keys || {}) },
+            builds: Array.isArray(parsed.builds) ? parsed.builds : SAMPLE_BUILDS.map((b) => ({ ...b }))
+          };
+        } catch (err) {
+          return defaultState();
+        }
+      }
+
+      let state = loadState();
+      let isFlipping = false;
+      let isSyncing = false;
+      let toastTimer = null;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // Ignore storage quota or sandbox restrictions gracefully
+        }
+      }
+
+      // DOM elements
+      const folioWrapper = document.getElementById('folioWrapper');
+      const deskHint = document.getElementById('deskHint');
+      const deskOpenBtn = document.getElementById('deskOpenBtn');
+      const widgetLauncher = document.getElementById('widgetLauncher');
+      const launcherBadge = document.getElementById('launcherBadge');
+      const launcherTooltip = document.getElementById('launcherTooltip');
+      const catalogSubtitle = document.getElementById('catalogSubtitle');
+      const domainTabs = document.getElementById('domainTabs');
+      const typeFilter = document.getElementById('typeFilter');
+      const searchInput = document.getElementById('searchInput');
+      const searchClear = document.getElementById('searchClear');
+      const leftPage = document.getElementById('leftPage');
+      const rightPage = document.getElementById('rightPage');
+      const turnLeaf = document.getElementById('turnLeaf');
+      const prevPageBtn = document.getElementById('prevPageBtn');
+      const nextPageBtn = document.getElementById('nextPageBtn');
+      const edgePrev = document.getElementById('edgePrev');
+      const edgeNext = document.getElementById('edgeNext');
+      const pageIndicator = document.getElementById('pageIndicator');
+      const statusLed = document.getElementById('statusLed');
+      const statusText = document.getElementById('statusText');
+      const nextCheckText = document.getElementById('nextCheckText');
+      const updateBtn = document.getElementById('updateBtn');
+      const updateIcon = document.getElementById('updateIcon');
+      const settingsBtn = document.getElementById('settingsBtn');
+      const minimizeBtn = document.getElementById('minimizeBtn');
+      const modalBackdrop = document.getElementById('modalBackdrop');
+      const modalCloseBtn = document.getElementById('modalCloseBtn');
+      const toastEl = document.getElementById('toast');
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3200);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function colorFor(seed) {
+        let h = 0;
+        for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+        return PALETTE[h % PALETTE.length];
+      }
+
+      function extractDomain(urlStr) {
+        try {
+          const host = new URL(urlStr).hostname.replace(/^www\./, '');
+          if (host.endsWith('.github.io')) return 'github.io';
+          if (host === 'github.com') return 'github.com';
+          if (host.endsWith('.netlify.app')) return 'netlify.app';
+          if (host.endsWith('.vercel.app')) return 'vercel.app';
+          if (host.endsWith('.pages.dev')) return 'cloudflare.pages.dev';
+          if (host.endsWith('.railway.app')) return 'railway.app';
+          const parts = host.split('.');
+          return parts.length > 2 ? parts.slice(-2).join('.') : host;
+        } catch (err) {
+          return 'custom';
+        }
+      }
+
+      function inferType(name, desc) {
+        const text = `${name} ${desc || ''}`.toLowerCase();
+        if (/(ai|agent|llm|gpt|gemini|prompt|ml|bot|rag|vector)/.test(text)) return 'AI Tool';
+        if (/(doc|wiki|guide|handbook|manual|press)/.test(text)) return 'Docs';
+        if (/(dash|monitor|metric|analytic|admin|console|hub)/.test(text)) return 'Dashboard';
+        if (/(game|chess|quiz|arcade|puzzle)/.test(text)) return 'Game';
+        if (/(portfolio|resume|cv|folio|bio|personal)/.test(text)) return 'Portfolio';
+        if (/(cli|tool|format|convert|calc|util|script|builder)/.test(text)) return 'Utility';
+        return 'Web App';
+      }
+
+      function getFilteredSortedBuilds() {
+        const q = state.search.trim().toLowerCase();
+        const filtered = state.builds.filter((b) => {
+          if (state.selectedDomain !== 'ALL' && b.domain !== state.selectedDomain) return false;
+          if (state.selectedType !== 'ALL' && b.type !== state.selectedType) return false;
+          if (q && !`${b.name} ${b.domain} ${b.type} ${b.url}`.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        // Strict ordering: Domain -> Type -> Alphabetical (A-Z)
+        return filtered.sort((a, b) => {
+          const d = a.domain.localeCompare(b.domain, undefined, { sensitivity: 'base' });
+          if (d !== 0) return d;
+          const t = a.type.localeCompare(b.type, undefined, { sensitivity: 'base' });
+          if (t !== 0) return t;
+          return a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
+        });
+      }
+
+      function isMobileSinglePage() {
+        return window.innerWidth <= 720;
+      }
+
+      function getPageCapacity() {
+        // Calculate how many rows fit cleanly inside the parchment without scrolling
+        const vh = Math.min(640, window.innerHeight - 36);
+        const usable = vh - 196; // header + ribbon + colophon + page padding
+        const approxRow = 60;
+        return Math.max(4, Math.min(7, Math.floor(usable / approxRow)));
+      }
+
+      function paginateBuilds(sortedBuilds) {
+        const cap = getPageCapacity();
+        const pages = [];
+        let current = [];
+        let lastDomain = null;
+        let usedSlots = 0;
+
+        for (const build of sortedBuilds) {
+          const needsHeader = build.domain !== lastDomain;
+          const cost = needsHeader ? 1.45 : 1;
+
+          if (current.length > 0 && usedSlots + cost > cap) {
+            pages.push(current);
+            current = [];
+            usedSlots = 0;
+            lastDomain = null;
+          }
+
+          if (build.domain !== lastDomain) {
+            current.push({ kind: 'header', domain: build.domain });
+            usedSlots += 0.45;
+            lastDomain = build.domain;
+          }
+
+          current.push({ kind: 'item', build });
+          usedSlots += 1;
+        }
+
+        if (current.length > 0) pages.push(current);
+        if (pages.length === 0) pages.push([{ kind: 'empty' }]);
+        return pages;
+      }
+
+      function getFaviconUrl(urlStr) {
+        try {
+          const host = new URL(urlStr).hostname;
+          return `https://www.google.com/s2/favicons?sz=64&domain=${encodeURIComponent(host)}`;
+        } catch (err) {
+          return '';
+        }
+      }
+
+      function initials(name) {
+        const words = (name || '?').trim().split(/\s+/);
+        if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+        return (words[0] || '?').slice(0, 2).toUpperCase();
+      }
+
+      function renderPageContent(pageEl, items, pageNumber, totalPages, domainCounts) {
+        const firstDomain = items.find((x) => x.kind === 'header' || x.kind === 'item');
+        const headLabel = firstDomain
+          ? (firstDomain.kind === 'header' ? firstDomain.domain : firstDomain.build.domain)
+          : 'Ex Libris';
+
+        let bodyHtml = '';
+
+        if (items.length === 1 && items[0].kind === 'empty') {
+          bodyHtml = `
+            <div class="ex-libris-plate">
+              <div class="plate-crest"><i data-lucide="book-x" style="width:20px;height:20px;"></i></div>
+              <h3>No Volumes Found</h3>
+              <p>Try clearing your filter or click <strong>Update</strong> to catalog new builds.</p>
+            </div>
+          `;
+        } else {
+          for (const entry of items) {
+            if (entry.kind === 'header') {
+              const cnt = domainCounts[entry.domain] || 0;
+              bodyHtml += `
+                <div class="domain-divider">
+                  <span class="domain-divider-label">${escapeHtml(entry.domain)}</span>
+                  <span class="domain-divider-line"></span>
+                  <span class="domain-divider-count">${cnt}</span>
+                </div>
+              `;
+            } else if (entry.kind === 'item') {
+              const b = entry.build;
+              const iconSrc = b.icon || getFaviconUrl(b.url);
+              const bg = b.color || colorFor(b.name);
+              const safeInitials = escapeHtml(initials(b.name));
+              const newPip = b.isNew ? `<span class="app-new-pip">New</span>` : '';
+
+              bodyHtml += `
+                <a class="app-btn" href="${escapeHtml(b.url)}" target="_blank" rel="noopener noreferrer" data-id="${escapeHtml(b.id)}">
+                  <span class="app-icon-wrap" style="background:${escapeHtml(bg)};">
+                    <span class="app-icon-fallback">${safeInitials}</span>
+                    ${iconSrc ? `<img src="${escapeHtml(iconSrc)}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;padding:5px;background:#fff;" onerror="this.remove();" />` : ''}
+                  </span>
+                  <span class="app-meta">
+                    <span class="app-name-row">
+                      <span class="app-name">${escapeHtml(b.name)}</span>
+                      ${newPip}
+                    </span>
+                    <span class="app-sub">
+                      <span class="app-type-tag">${escapeHtml(b.type)}</span>
+                      <span class="app-host-dot">·</span>
+                      <span>${escapeHtml(b.domain)}</span>
+                    </span>
+                  </span>
+                  <span class="app-arrow" aria-hidden="true">
+                    <i data-lucide="arrow-up-right" style="width:14px;height:14px;"></i>
+                  </span>
+                </a>
+              `;
+            }
+          }
+        }
+
+        pageEl.innerHTML = `
+          <div class="page-running-head">
+            <span class="page-running-title">${escapeHtml(headLabel)}</span>
+            <span class="page-running-meta">Domain · Type · A–Z</span>
+          </div>
+          <div class="page-entries">${bodyHtml}</div>
+          <div class="page-footer">
+            <span>Linkbrary Folio</span>
+            <span class="folio-num">${pageNumber ? `${pageNumber}` : '—'}</span>
+            <span>of ${totalPages}</span>
+          </div>
+        `;
+      }
+
+      function renderEndPlate(pageEl, totalCount) {
+        pageEl.innerHTML = `
+          <div class="page-running-head">
+            <span class="page-running-title">Colophon</span>
+            <span class="page-running-meta">End of Catalog</span>
+          </div>
+          <div class="ex-libris-plate">
+            <div class="plate-crest"><i data-lucide="library" style="width:20px;height:20px;"></i></div>
+            <h3>Ex Libris</h3>
+            <p>${totalCount} live ${totalCount === 1 ? 'volume' : 'volumes'} indexed across your connected hosting shelves.</p>
+          </div>
+          <div class="page-footer">
+            <span>Auto-checked daily</span>
+            <span class="folio-num">Fin</span>
+            <span>Linkbrary</span>
+          </div>
+        `;
+      }
+
+      function renderFilters() {
+        const domains = ['ALL', ...Array.from(new Set(state.builds.map((b) => b.domain))).sort()];
+        domainTabs.innerHTML = domains
+          .map((d) => {
+            const label = d === 'ALL' ? `All (${state.builds.length})` : d;
+            const active = state.selectedDomain === d ? 'active' : '';
+            return `<button class="ribbon-tab ${active}" data-domain="${escapeHtml(d)}" type="button">${escapeHtml(label)}</button>`;
+          })
+          .join('');
+
+        domainTabs.querySelectorAll('.ribbon-tab').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.selectedDomain = btn.dataset.domain;
+            state.currentSpread = 0;
+            saveState();
+            renderAll();
+          });
+        });
+
+        const types = Array.from(new Set(state.builds.map((b) => b.type))).sort();
+        const currentType = types.includes(state.selectedType) ? state.selectedType : 'ALL';
+        state.selectedType = currentType;
+        typeFilter.innerHTML = `<option value="ALL">All Types</option>` +
+          types.map((t) => `<option value="${escapeHtml(t)}" ${t === currentType ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('');
+      }
+
+      function updateStatusBar() {
+        const hasSampleOnly = state.builds.length > 0 && state.builds.every((b) => b.isSample);
+        const hasKeys = Boolean(state.keys.github || state.keys.netlify || state.keys.vercel || state.keys.cloudflare);
+        catalogSubtitle.textContent = hasSampleOnly && !hasKeys
+          ? `${state.builds.length} builds · Sample Catalog`
+          : `${state.builds.length} builds · ${hasKeys ? 'Connected Hosts' : 'Custom Catalog'}`;
+
+        const newCount = state.builds.filter((b) => b.isNew).length;
+        launcherBadge.textContent = newCount > 0 ? `+${newCount}` : `${state.builds.length}`;
+        launcherBadge.classList.toggle('has-new', newCount > 0);
+        launcherTooltip.textContent = state.minimized ? 'Open Linkbrary' : 'Minimize Linkbrary';
+
+        const elapsed = Date.now() - (state.lastChecked || Date.now());
+        if (elapsed < 60000) {
+          statusText.textContent = 'Last checked: Just now';
+        } else if (elapsed < 3600000) {
+          statusText.textContent = `Last checked: ${Math.floor(elapsed / 60000)}m ago`;
+        } else {
+          statusText.textContent = `Last checked: ${Math.floor(elapsed / 3600000)}h ago`;
+        }
+
+        if (state.autoCheck) {
+          const remainMs = Math.max(0, DAY_MS - elapsed);
+          const hrs = Math.floor(remainMs / 3600000);
+          const mins = Math.floor((remainMs % 3600000) / 60000);
+          nextCheckText.textContent = `· Auto-check in ${hrs}h ${mins}m`;
+        } else {
+          nextCheckText.textContent = '· Daily auto-check paused';
+        }
+
+        statusLed.classList.toggle('syncing', isSyncing);
+      }
+
+      function renderBook() {
+        const sorted = getFilteredSortedBuilds();
+        const domainCounts = {};
+        for (const b of sorted) {
+          domainCounts[b.domain] = (domainCounts[b.domain] || 0) + 1;
+        }
+
+        const pages = paginateBuilds(sorted);
+        const single = isMobileSinglePage();
+        const perSpread = single ? 1 : 2;
+        const totalSpreads = Math.max(1, Math.ceil(pages.length / perSpread));
+
+        if (state.currentSpread >= totalSpreads) state.currentSpread = totalSpreads - 1;
+        if (state.currentSpread < 0) state.currentSpread = 0;
+
+        const leftIdx = state.currentSpread * perSpread;
+        renderPageContent(leftPage, pages[leftIdx], leftIdx + 1, pages.length, domainCounts);
+
+        if (!single) {
+          const rightIdx = leftIdx + 1;
+          if (rightIdx < pages.length) {
+            renderPageContent(rightPage, pages[rightIdx], rightIdx + 1, pages.length, domainCounts);
+          } else {
+            renderEndPlate(rightPage, sorted.length);
+          }
+        }
+
+        prevPageBtn.disabled = state.currentSpread <= 0;
+        nextPageBtn.disabled = state.currentSpread >= totalSpreads - 1;
+
+        if (single) {
+          pageIndicator.textContent = `${leftIdx + 1} of ${pages.length}`;
+        } else {
+          const endPage = Math.min(pages.length, leftIdx + 2);
+          pageIndicator.textContent = leftIdx + 1 === endPage
+            ? `${leftIdx + 1} of ${pages.length}`
+            : `${leftIdx + 1}–${endPage} of ${pages.length}`;
+        }
+
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      function renderAll() {
+        folioWrapper.classList.toggle('minimized', state.minimized);
+        deskHint.classList.toggle('visible', state.minimized);
+        widgetLauncher.classList.toggle('hidden-when-open', !state.minimized);
+        renderFilters();
+        renderBook();
+        updateStatusBar();
+      }
+
+      function flipToSpread(delta) {
+        if (isFlipping) return;
+        const sorted = getFilteredSortedBuilds();
+        const pages = paginateBuilds(sorted);
+        const perSpread = isMobileSinglePage() ? 1 : 2;
+        const totalSpreads = Math.max(1, Math.ceil(pages.length / perSpread));
+        const target = state.currentSpread + delta;
+        if (target < 0 || target >= totalSpreads) return;
+
+        isFlipping = true;
+        turnLeaf.classList.remove('forward', 'backward', 'active');
+        void turnLeaf.offsetWidth;
+        turnLeaf.classList.add(delta > 0 ? 'forward' : 'backward', 'active');
+
+        setTimeout(() => {
+          state.currentSpread = target;
+          saveState();
+          renderBook();
+        }, 240);
+
+        setTimeout(() => {
+          turnLeaf.classList.remove('forward', 'backward', 'active');
+          isFlipping = false;
+        }, 560);
+      }
+
+      // Live API Discovery (runs when user adds real tokens in Settings)
+      function normalizeGithubInput(raw) {
+        let val = String(raw || '').trim();
+        if (/^(ghp_|github_pat_|gho_|ghu_|ghs_)/.test(val)) {
+          return { isToken: true, value: val };
+        }
+        val = val
+          .replace(/^https?:\/\/(www\.)?github\.com\//i, '')
+          .replace(/^@/, '')
+          .replace(/\/.*$/, '')
+          .trim();
+        return { isToken: false, value: val };
+      }
+
+      async function fetchGithubRepos(tokenOrUser) {
+        const { isToken, value } = normalizeGithubInput(tokenOrUser);
+        if (!value) throw new Error('Enter a GitHub username (no URL) or token.');
+
+        const url = isToken
+          ? 'https://api.github.com/user/repos?per_page=100&sort=updated'
+          : `https://api.github.com/users/${encodeURIComponent(value)}/repos?per_page=100&sort=updated`;
+        const headers = { Accept: 'application/vnd.github+json' };
+        if (isToken) headers.Authorization = `Bearer ${value}`;
+
+        const res = await fetch(url, { headers });
+        if (!res.ok) {
+          if (res.status === 401) throw new Error('GitHub 401: Token invalid or expired.');
+          if (res.status === 403) throw new Error('GitHub 403: Rate limit hit — try adding a personal access token.');
+          if (res.status === 404) {
+            throw new Error(
+              isToken
+                ? 'GitHub 404: Token lacks repo access.'
+                : `GitHub 404: User "${value}" not found. Enter just your username.`
+            );
+          }
+          throw new Error(`GitHub HTTP ${res.status}`);
+        }
+
+        const data = await res.json();
+        if (!Array.isArray(data)) throw new Error('GitHub returned an unexpected response.');
+
+        const hosted = data.filter((r) => r.homepage || r.has_pages);
+        const list = hosted.length > 0 ? hosted : data;
+
+        return list.map((r) => {
+          const liveUrl = r.homepage
+            ? (r.homepage.startsWith('http') ? r.homepage : `https://${r.homepage}`)
+            : r.has_pages
+              ? `https://${r.owner.login}.github.io/${r.name}/`
+              : r.html_url;
+          return {
+            id: `gh_${r.id}`,
+            name: r.name.replace(/[-_]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+            url: liveUrl,
+            domain: extractDomain(liveUrl),
+            type: inferType(r.name, r.description),
+            icon: '',
+            color: colorFor(r.name),
+            isSample: false
+          };
+        });
+      }
+
+      async function fetchNetlifySites(token) {
+        const res = await fetch('https://api.netlify.com/api/v1/sites?per_page=100', {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!res.ok) throw new Error(`Netlify HTTP ${res.status}`);
+        const data = await res.json();
+        return data.map((s) => {
+          const liveUrl = s.ssl_url || s.url;
+          return {
+            id: `nl_${s.id}`,
+            name: (s.name || 'Netlify Site').replace(/[-_]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+            url: liveUrl,
+            domain: extractDomain(liveUrl),
+            type: inferType(s.name, s.custom_domain),
+            icon: s.screenshot_url || '',
+            color: '#0f5c5c',
+            isSample: false
+          };
+        });
+      }
+
+      async function fetchVercelProjects(token) {
+        const res = await fetch('https://api.vercel.com/v9/projects?limit=100', {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!res.ok) throw new Error(`Vercel HTTP ${res.status}`);
+        const data = await res.json();
+        return (data.projects || []).map((p) => {
+          const domain = p.alias?.[0]?.domain || `${p.name}.vercel.app`;
+          const liveUrl = domain.startsWith('http') ? domain : `https://${domain}`;
+          return {
+            id: `vc_${p.id}`,
+            name: p.name.replace(/[-_]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+            url: liveUrl,
+            domain: extractDomain(liveUrl),
+            type: inferType(p.name, p.framework),
+            icon: '',
+            color: '#1b263b',
+            isSample: false
+          };
+        });
+      }
+
+      async function classifyWithGemini(builds, apiKey) {
+        if (!apiKey || builds.length === 0) return builds;
+        try {
+          const list = builds.slice(0, 40).map((b) => `${b.id}|${b.name}|${b.url}`).join('\n');
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{
+                  parts: [{
+                    text: `Classify each app into ONE type from: AI Tool, Dashboard, Docs, Game, Portfolio, Utility, Web App. Reply strictly as JSON array [{"id":"...","type":"..."}].\n${list}`
+                  }]
+                }]
+              })
+            }
+          );
+          if (!res.ok) return builds;
+          const json = await res.json();
+          const raw = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const match = raw.match(/\[[\s\S]*\]/);
+          if (!match) return builds;
+          const tags = JSON.parse(match[0]);
+          const map = new Map(tags.map((t) => [t.id, t.type]));
+          return builds.map((b) => map.has(b.id) ? { ...b, type: map.get(b.id) } : b);
+        } catch (err) {
+          return builds;
+        }
+      }
+
+      async function runUpdate(isAuto = false) {
+        if (isSyncing) return;
+        isSyncing = true;
+        updateIcon.classList.add('spin');
+        updateStatusBar();
+
+        const hasLiveKeys = Boolean(
+          state.keys.github || state.keys.netlify || state.keys.vercel || state.keys.cloudflare
+        );
+
+        try {
+          if (!hasLiveKeys) {
+            await new Promise((r) => setTimeout(r, 700));
+            state.lastChecked = Date.now();
+            saveState();
+            if (!isAuto) {
+              showToast('Catalog up to date. Add API tokens in Settings to sync live repos.');
+            }
+            return;
+          }
+
+          const found = [];
+          const errors = [];
+
+          if (state.keys.github) {
+            try { found.push(...(await fetchGithubRepos(state.keys.github))); }
+            catch (e) { errors.push(e.message); }
+          }
+          if (state.keys.netlify) {
+            try { found.push(...(await fetchNetlifySites(state.keys.netlify))); }
+            catch (e) { errors.push(e.message); }
+          }
+          if (state.keys.vercel) {
+            try { found.push(...(await fetchVercelProjects(state.keys.vercel))); }
+            catch (e) { errors.push(e.message); }
+          }
+          if (state.keys.cloudflare) {
+            errors.push('Cloudflare Pages requires a proxy or JSON import in browser.');
+          }
+
+          let newCount = 0;
+          if (found.length > 0) {
+            const classified = state.keys.gemini
+              ? await classifyWithGemini(found, state.keys.gemini)
+              : found;
+
+            const existingIds = new Set(state.builds.filter((b) => !b.isSample).map((b) => b.id));
+            const merged = state.builds.filter((b) => !b.isSample).map((b) => ({ ...b, isNew: false }));
+
+            for (const item of classified) {
+              if (!existingIds.has(item.id)) {
+                merged.push({ ...item, isNew: true });
+                newCount++;
+              } else {
+                const idx = merged.findIndex((m) => m.id === item.id);
+                if (idx >= 0) merged[idx] = { ...merged[idx], ...item, isNew: false };
+              }
+            }
+            state.builds = merged;
+          }
+
+          state.lastChecked = Date.now();
+          saveState();
+          renderAll();
+
+          if (errors.length > 0 && newCount === 0) {
+            showToast(`Sync note: ${errors[0]}`);
+          } else {
+            showToast(newCount > 0 ? `Cataloged ${newCount} new live build(s).` : 'All connected shelves are up to date.');
+          }
+        } finally {
+          isSyncing = false;
+          updateIcon.classList.remove('spin');
+          updateStatusBar();
+        }
+      }
+
+      // Modal Helpers
+      function openModal(defaultTab = 'keys') {
+        document.getElementById('keyGemini').value = state.keys.gemini || '';
+        document.getElementById('keyGithub').value = state.keys.github || '';
+        document.getElementById('keyNetlify').value = state.keys.netlify || '';
+        document.getElementById('keyVercel').value = state.keys.vercel || '';
+        document.getElementById('keyCloudflare').value = state.keys.cloudflare || '';
+        document.getElementById('autoCheckToggle').checked = state.autoCheck;
+        switchModalTab(defaultTab);
+        modalBackdrop.classList.add('open');
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.remove('open');
+      }
+
+      function switchModalTab(name) {
+        document.querySelectorAll('.modal-tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === name));
+        document.querySelectorAll('.modal-panel').forEach((p) => p.classList.toggle('active', p.id === `panel-${name}`));
+      }
+
+      function readKeysFromModal() {
+        state.keys.gemini = document.getElementById('keyGemini').value.trim();
+        state.keys.github = document.getElementById('keyGithub').value.trim();
+        state.keys.netlify = document.getElementById('keyNetlify').value.trim();
+        state.keys.vercel = document.getElementById('keyVercel').value.trim();
+        state.keys.cloudflare = document.getElementById('keyCloudflare').value.trim();
+        state.autoCheck = document.getElementById('autoCheckToggle').checked;
+        saveState();
+        updateStatusBar();
+      }
+
+      // Event Listeners
+      widgetLauncher.addEventListener('click', () => {
+        state.minimized = !state.minimized;
+        saveState();
+        renderAll();
+      });
+
+      deskOpenBtn.addEventListener('click', () => {
+        state.minimized = false;
+        saveState();
+        renderAll();
+      });
+
+      minimizeBtn.addEventListener('click', () => {
+        state.minimized = true;
+        saveState();
+        renderAll();
+      });
+
+      prevPageBtn.addEventListener('click', () => flipToSpread(-1));
+      nextPageBtn.addEventListener('click', () => flipToSpread(1));
+      edgePrev.addEventListener('click', () => flipToSpread(-1));
+      edgeNext.addEventListener('click', () => flipToSpread(1));
+
+      updateBtn.addEventListener('click', () => runUpdate(false));
+      settingsBtn.addEventListener('click', () => openModal('keys'));
+      modalCloseBtn.addEventListener('click', closeModal);
+      modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) closeModal();
+      });
+
+      document.querySelectorAll('.modal-tab').forEach((tab) => {
+        tab.addEventListener('click', () => switchModalTab(tab.dataset.tab));
+      });
+
+      document.getElementById('saveKeysBtn').addEventListener('click', () => {
+        readKeysFromModal();
+        closeModal();
+        showToast('Keys saved locally in your browser.');
+      });
+
+      document.getElementById('saveAndSyncBtn').addEventListener('click', () => {
+        readKeysFromModal();
+        closeModal();
+        runUpdate(false);
+      });
+
+      document.getElementById('addBuildBtn').addEventListener('click', () => {
+        const name = document.getElementById('addName').value.trim();
+        const url = document.getElementById('addUrl').value.trim();
+        const domainInput = document.getElementById('addDomain').value.trim();
+        const type = document.getElementById('addType').value;
+        const icon = document.getElementById('addIcon').value.trim();
+
+        if (!name || !/^https?:\/\//i.test(url)) {
+          showToast('Enter a valid build name and https:// URL.');
+          return;
+        }
+
+        state.builds.push({
+          id: `manual_${Date.now()}`,
+          name,
+          url,
+          domain: domainInput || extractDomain(url),
+          type,
+          icon,
+          color: colorFor(name),
+          isSample: false,
+          isNew: true
+        });
+
+        saveState();
+        document.getElementById('addName').value = '';
+        document.getElementById('addUrl').value = '';
+        document.getElementById('addDomain').value = '';
+        document.getElementById('addIcon').value = '';
+        state.currentSpread = 0;
+        renderAll();
+        closeModal();
+        showToast(`Added "${name}" to Linkbrary.`);
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state.builds, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'linkbrary-catalog.json';
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('Catalog exported as JSON.');
+      });
+
+      document.getElementById('importJsonInput').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const arr = JSON.parse(reader.result);
+            if (!Array.isArray(arr)) throw new Error('Invalid JSON array');
+            const cleaned = arr
+              .filter((item) => item && item.name && item.url)
+              .map((item, idx) => ({
+                id: item.id || `imp_${Date.now()}_${idx}`,
+                name: String(item.name),
+                url: String(item.url),
+                domain: item.domain ? String(item.domain) : extractDomain(String(item.url)),
+                type: item.type ? String(item.type) : inferType(String(item.name), ''),
+                icon: item.icon ? String(item.icon) : '',
+                color: item.color || colorFor(String(item.name)),
+                isSample: false,
+                isNew: true
+              }));
+            if (cleaned.length === 0) throw new Error('No valid entries found');
+            state.builds = cleaned;
+            state.currentSpread = 0;
+            saveState();
+            renderAll();
+            closeModal();
+            showToast(`Imported ${cleaned.length} build(s).`);
+          } catch (err) {
+            showToast(`Import failed: ${err.message}`);
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('resetSampleBtn').addEventListener('click', () => {
+        state.builds = SAMPLE_BUILDS.map((b) => ({ ...b }));
+        state.selectedDomain = 'ALL';
+        state.selectedType = 'ALL';
+        state.currentSpread = 0;
+        saveState();
+        renderAll();
+        closeModal();
+        showToast('Restored sample catalog.');
+      });
+
+      document.getElementById('clearCatalogBtn').addEventListener('click', () => {
+        state.builds = [];
+        state.selectedDomain = 'ALL';
+        state.selectedType = 'ALL';
+        state.currentSpread = 0;
+        saveState();
+        renderAll();
+        closeModal();
+        showToast('Catalog cleared.');
+      });
+
+      typeFilter.addEventListener('change', () => {
+        state.selectedType = typeFilter.value;
+        state.currentSpread = 0;
+        saveState();
+        renderBook();
+      });
+
+      searchInput.addEventListener('input', () => {
+        state.search = searchInput.value;
+        searchClear.classList.toggle('visible', state.search.length > 0);
+        state.currentSpread = 0;
+        renderBook();
+      });
+
+      searchClear.addEventListener('click', () => {
+        searchInput.value = '';
+        state.search = '';
+        searchClear.classList.remove('visible');
+        state.currentSpread = 0;
+        renderBook();
+      });
+
+      // Keyboard navigation for turning pages
+      document.addEventListener('keydown', (e) => {
+        if (modalBackdrop.classList.contains('open')) {
+          if (e.key === 'Escape') closeModal();
+          return;
+        }
+        if (document.activeElement === searchInput) return;
+        if (!state.minimized) {
+          if (e.key === 'ArrowRight') flipToSpread(1);
+          if (e.key === 'ArrowLeft') flipToSpread(-1);
+        }
+      });
+
+      // Touch swipe navigation on the book
+      let touchStartX = null;
+      const bookViewport = document.getElementById('bookViewport');
+      bookViewport.addEventListener('touchstart', (e) => {
+        touchStartX = e.touches[0].clientX;
+      }, { passive: true });
+      bookViewport.addEventListener('touchend', (e) => {
+        if (touchStartX === null) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dx) > 48) {
+          flipToSpread(dx < 0 ? 1 : -1);
+        }
+        touchStartX = null;
+      }, { passive: true });
+
+      window.addEventListener('resize', () => {
+        renderBook();
+      });
+
+      // Clear "new" highlight pip after user clicks a build
+      bookViewport.addEventListener('click', (e) => {
+        const link = e.target.closest('.app-btn');
+        if (!link) return;
+        const id = link.dataset.id;
+        const target = state.builds.find((b) => b.id === id);
+        if (target && target.isNew) {
+          target.isNew = false;
+          saveState();
+          setTimeout(() => {
+            updateStatusBar();
+            renderBook();
+          }, 250);
+        }
+      });
+
+      // Initial render & daily auto-check
+      renderAll();
+      setInterval(updateStatusBar, 60000);
+
+      if (state.autoCheck && Date.now() - (state.lastChecked || 0) >= DAY_MS) {
+        runUpdate(true);
+      }
+    })();
+  </script>
+</body>
+</html>
